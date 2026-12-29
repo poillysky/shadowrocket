@@ -65,6 +65,18 @@ https://cdn.jsdelivr.net/gh/poillysky/shadowrocket@main/Shadowrocket.conf
 - 局域网、`GEOIP,CN`（国内 IP）：直连
 - **兜底 `FINAL,DIRECT`：没命中任何规则的流量全部直连**（默认模板是 `FINAL,PROXY`）
 
+## 规范化整理（2026-12-29 审计）
+
+配置文件按匹配顺序分为五部分：自定义优先（javdb / Muse / 局域网）→
+默认模板 → 分类详细 → 远程规则集 → `GEOIP,CN` + `FINAL,DIRECT`。
+
+审计清理：删除 55 条被前面直连规则截胡、永远不生效的代理规则
+（多为 `.cn` 域名与 Apple/Microsoft/网易子域名，实际直连不变），
+删除 212 条同策略冗余规则，移除过宽的 `DOMAIN-KEYWORD,aka`
+（会误伤 kakao 等含 aka 的域名，改为显式 akamai/kakao 规则），
+分类内规则按域名排序。整理后显式规则约 1946 条，死规则 0 条，
+并用约 110 个典型域名模拟验证了分流结果。
+
 ## 可选开关（默认关闭，写在配置末尾注释里）
 
 - **Global 全集**：blackmatrix7 的境外站点全集，约 35323 条。开启后已知境外站基本都走代理，
